@@ -17,7 +17,7 @@
     <main>
       <section class="aulas">
         <div class="aulas-header">
-          <h1>Felipe Rodrigo</h1>
+          <h1>Felipe Barbosa</h1>
         </div>
         <div class="felipe-actions">
           <a
@@ -27,15 +27,374 @@
             rel="noopener noreferrer"
             >WhatsApp Web</a
           >
-          <a
+          <button
             class="header-action"
-            href="https://www.jumptargets.com.br/claro/login.php"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Controle de turmas abertas no Jump</a
+            id="toggle-tabela-jump"
+            type="button"
+            aria-expanded="false"
+            aria-controls="tabela-jump-section"
           >
+            Controle de turmas abertas no Jump
+          </button>
+        </div>
+      </section>
+      <section
+        class="tabela-jump"
+        id="tabela-jump-section"
+        aria-labelledby="tabela-jump-title"
+        hidden
+      >
+        <h2 id="tabela-jump-title">Controle de turmas Jump</h2>
+
+        <div class="tabela-jump-panel">
+          <div class="tabela-jump-controls">
+            <a
+              class="tabela-jump-external-link"
+              href="https://www.jumptargets.com.br/claro/login.php"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Abrir o Jump</a
+            >
+            <button
+              class="tabela-jump-select"
+              id="select-excel-button"
+              type="button"
+              aria-controls="excel-file"
+            >
+              Turmas Jump
+            </button>
+            <button
+              class="tabela-jump-clear"
+              id="clear-tabela-button"
+              type="button"
+              hidden
+            >
+              Limpar dados
+            </button>
+          </div>
+          <input
+            id="excel-file"
+            type="file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            aria-label="Selecionar planilha Excel"
+            hidden
+          />
+          <p
+            class="tabela-jump-status"
+            id="tabela-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div class="tabela-jump-table-container" id="table-container"></div>
         </div>
       </section>
     </main>
+    <dialog
+      class="tabela-jump-confirm"
+      id="clear-confirm-dialog"
+      aria-labelledby="clear-confirm-title"
+      aria-describedby="clear-confirm-message"
+    >
+      <h2 id="clear-confirm-title">Apagar dados da planilha?</h2>
+      <p id="clear-confirm-message">
+        Deseja realmente apagar os dados da planilha?
+      </p>
+      <div class="tabela-jump-confirm-actions">
+        <button id="cancel-clear-button" type="button">Não</button>
+        <button id="confirm-clear-button" type="button">Sim</button>
+      </div>
+    </dialog>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script>
+      var excelFileInput = document.getElementById("excel-file");
+      var selectExcelButton = document.getElementById("select-excel-button");
+      var clearTabelaButton = document.getElementById("clear-tabela-button");
+      var clearConfirmDialog = document.getElementById("clear-confirm-dialog");
+      var cancelClearButton = document.getElementById("cancel-clear-button");
+      var confirmClearButton = document.getElementById("confirm-clear-button");
+      var toggleTabelaJump = document.getElementById("toggle-tabela-jump");
+      var tabelaJumpSection = document.getElementById("tabela-jump-section");
+      var tabelaStatus = document.getElementById("tabela-status");
+      var tableContainer = document.getElementById("table-container");
+      var tabelaStorageKey = "felipe-tabela-jump-data";
+
+      toggleTabelaJump.addEventListener("click", function () {
+        var isExpanded =
+          toggleTabelaJump.getAttribute("aria-expanded") === "true";
+        toggleTabelaJump.setAttribute(
+          "aria-expanded",
+          isExpanded ? "false" : "true",
+        );
+        tabelaJumpSection.hidden = isExpanded;
+      });
+
+      function setTabelaStatus(message, isError) {
+        tabelaStatus.textContent = message;
+        tabelaStatus.className = isError
+          ? "tabela-jump-status tabela-jump-status--error"
+          : "tabela-jump-status";
+      }
+
+      function clearTable() {
+        while (tableContainer.firstChild) {
+          tableContainer.removeChild(tableContainer.firstChild);
+        }
+      }
+
+      function saveTableData(rows, sheetName) {
+        try {
+          window.localStorage.setItem(
+            tabelaStorageKey,
+            JSON.stringify({ sheetName: sheetName, rows: rows }),
+          );
+          return true;
+        } catch (error) {
+          console.error(
+            "Não foi possível salvar os dados da tabela Jump.",
+            error,
+          );
+          return false;
+        }
+      }
+
+      function renderTable(rows, sheetName, dataWasSaved, wasRestored) {
+        if (!rows.length) {
+          setTabelaStatus("A primeira aba da planilha não contém dados.", true);
+          clearTable();
+          return;
+        }
+
+        var columnCount = 0;
+        for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+          columnCount = Math.max(columnCount, rows[rowIndex].length);
+        }
+        if (!columnCount) {
+          setTabelaStatus("Não foram encontradas colunas na planilha.", true);
+          clearTable();
+          return;
+        }
+
+        var headers = [];
+        for (var columnIndex = 0; columnIndex < columnCount; columnIndex++) {
+          var header = rows[0][columnIndex];
+          var headerText =
+            header === undefined || header === null
+              ? ""
+              : String(header).trim();
+          if (columnIndex === 1) {
+            headers.push("Data final");
+          } else if (columnIndex === 2) {
+            headers.push("Data limite para atualização");
+          } else if (headerText === "") {
+            headers.push("Coluna " + (columnIndex + 1));
+          } else if (
+            columnIndex === 0 &&
+            headerText.toLowerCase() === "turmas jump"
+          ) {
+            headers.push("Nome");
+          } else {
+            headers.push(headerText);
+          }
+        }
+
+        var dataRows = rows.slice(1).filter(function (row) {
+          for (var index = 0; index < row.length; index++) {
+            if (String(row[index]).replace(/\s/g, "") !== "") {
+              return true;
+            }
+          }
+          return false;
+        });
+
+        var table = document.createElement("table");
+        table.className = "tabela-jump-table";
+        var tableHead = document.createElement("thead");
+        var headerRow = document.createElement("tr");
+        for (var headerIndex = 0; headerIndex < headers.length; headerIndex++) {
+          var headerCell = document.createElement("th");
+          headerCell.scope = "col";
+          headerCell.textContent = headers[headerIndex];
+          headerRow.appendChild(headerCell);
+        }
+        tableHead.appendChild(headerRow);
+        table.appendChild(tableHead);
+
+        var tableBody = document.createElement("tbody");
+        for (var dataIndex = 0; dataIndex < dataRows.length; dataIndex++) {
+          var tableRow = document.createElement("tr");
+          for (var cellIndex = 0; cellIndex < headers.length; cellIndex++) {
+            var cell = document.createElement("td");
+            var value = dataRows[dataIndex][cellIndex];
+            cell.textContent =
+              value === undefined || value === null ? "" : String(value);
+            if (cell.textContent.trim().toLowerCase() === "tratado") {
+              cell.className = "tabela-jump-cell--tratado";
+            } else if (cell.textContent.trim().toLowerCase() === "pendente") {
+              cell.className = "tabela-jump-cell--pendente";
+            }
+            tableRow.appendChild(cell);
+          }
+          tableBody.appendChild(tableRow);
+        }
+        table.appendChild(tableBody);
+
+        clearTable();
+        var tableWrapper = document.createElement("div");
+        tableWrapper.className = "tabela-jump-table-wrapper";
+        tableWrapper.appendChild(table);
+        tableContainer.appendChild(tableWrapper);
+        clearTabelaButton.hidden = false;
+        var persistenceMessage = wasRestored
+          ? ""
+          : dataWasSaved
+            ? "Dados salvos neste navegador. "
+            : "Não foi possível salvar os dados neste navegador. ";
+        setTabelaStatus(
+          persistenceMessage + dataRows.length + " registro(s).",
+          !dataWasSaved,
+        );
+      }
+
+      function restoreSavedTable() {
+        var savedData;
+        try {
+          savedData = window.localStorage.getItem(tabelaStorageKey);
+        } catch (error) {
+          console.error(
+            "Não foi possível acessar os dados salvos da tabela Jump.",
+            error,
+          );
+          setTabelaStatus(
+            "O navegador não permitiu acessar os dados salvos neste dispositivo.",
+            true,
+          );
+          return;
+        }
+
+        if (!savedData) {
+          return;
+        }
+
+        try {
+          var savedTable = JSON.parse(savedData);
+          if (
+            !savedTable ||
+            typeof savedTable.sheetName !== "string" ||
+            !Array.isArray(savedTable.rows)
+          ) {
+            throw new Error("Os dados salvos não possuem o formato esperado.");
+          }
+          renderTable(savedTable.rows, savedTable.sheetName, true, true);
+        } catch (error) {
+          console.error(
+            "Não foi possível recuperar os dados da tabela Jump.",
+            error,
+          );
+          setTabelaStatus(
+            "Os dados salvos não puderam ser recuperados. Carregue a planilha novamente.",
+            true,
+          );
+        }
+      }
+
+      function clearSavedTable() {
+        try {
+          window.localStorage.removeItem(tabelaStorageKey);
+        } catch (error) {
+          console.error(
+            "Não foi possível limpar os dados da tabela Jump.",
+            error,
+          );
+          setTabelaStatus(
+            "Não foi possível apagar os dados salvos neste navegador.",
+            true,
+          );
+          return;
+        }
+
+        clearTable();
+        clearTabelaButton.hidden = true;
+        excelFileInput.value = "";
+        setTabelaStatus("Os dados foram apagados deste navegador.", false);
+      }
+
+      clearTabelaButton.addEventListener("click", function () {
+        clearConfirmDialog.showModal();
+      });
+
+      cancelClearButton.addEventListener("click", function () {
+        clearConfirmDialog.close();
+      });
+
+      confirmClearButton.addEventListener("click", function () {
+        clearConfirmDialog.close();
+        clearSavedTable();
+      });
+
+      if (typeof XLSX === "undefined") {
+        excelFileInput.disabled = true;
+        selectExcelButton.disabled = true;
+        setTabelaStatus(
+          "Não foi possível carregar o leitor de Excel. Verifique a conexão com a internet e recarregue a página.",
+          true,
+        );
+      } else {
+        selectExcelButton.addEventListener("click", function () {
+          excelFileInput.click();
+        });
+        excelFileInput.addEventListener("change", function () {
+          var file = excelFileInput.files && excelFileInput.files[0];
+          if (!file) {
+            return;
+          }
+
+          if (!/\.xlsx$/i.test(file.name)) {
+            setTabelaStatus("Selecione um arquivo no formato .xlsx.", true);
+            clearTable();
+            return;
+          }
+
+          setTabelaStatus("Lendo " + file.name + "...", false);
+          var reader = new FileReader();
+          reader.onerror = function () {
+            setTabelaStatus(
+              "Não foi possível ler o arquivo selecionado.",
+              true,
+            );
+            clearTable();
+          };
+          reader.onload = function (event) {
+            try {
+              var workbook = XLSX.read(event.target.result, { type: "array" });
+              var sheetName = workbook.SheetNames[0];
+              if (!sheetName) {
+                setTabelaStatus("O arquivo não contém abas para exibir.", true);
+                clearTable();
+                return;
+              }
+
+              var worksheet = workbook.Sheets[sheetName];
+              var rows = XLSX.utils.sheet_to_json(worksheet, {
+                header: 1,
+                defval: "",
+                raw: false,
+              });
+              var dataWasSaved = saveTableData(rows, sheetName);
+              renderTable(rows, sheetName, dataWasSaved, false);
+            } catch (error) {
+              console.error("Erro ao processar a planilha Excel.", error);
+              setTabelaStatus(
+                "Não foi possível processar a planilha. Confirme se o arquivo .xlsx é válido.",
+                true,
+              );
+              clearTable();
+            }
+          };
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      restoreSavedTable();
+    </script>
   </body>
 </html>

@@ -246,11 +246,7 @@
                 autocomplete="off"
               />
               <button type="submit" aria-label="Pesquisar">
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <circle cx="10.8" cy="10.8" r="6.8"></circle>
                   <path d="m16 16 5 5"></path>
                 </svg>
@@ -270,8 +266,8 @@
           class="workgroup-selector"
           aria-label="Escolha seu grupo de trabalho"
         >
-          <a class="workgroup-button" href="index_mg.html">MG</a>
-          <a class="workgroup-button" href="index-rj-es.html">RJ/ES</a>
+          <a class="workgroup-button" href="#">MG</a>
+          <a class="workgroup-button" href="#">RJ/ES</a>
         </div>
         <div class="header-actions" aria-label="Acessos rápidos">
           <a
@@ -537,7 +533,9 @@
       }
 
       function searchPortal(forceSearch) {
-        var query = normalizeSearchText(portalSearchInput.value.replace(/^\s+|\s+$/g, ""));
+        var query = normalizeSearchText(
+          portalSearchInput.value.replace(/^\s+|\s+$/g, ""),
+        );
         if (!query || (!forceSearch && query.length < 3)) {
           clearPortalSearchMatch();
           portalSearchStatus.textContent = "";
@@ -560,7 +558,9 @@
         clearPortalSearchMatch();
         if (!result) {
           portalSearchStatus.textContent =
-            'Nenhum resultado encontrado para "' + portalSearchInput.value + '".';
+            'Nenhum resultado encontrado para "' +
+            portalSearchInput.value +
+            '".';
           return;
         }
 
@@ -573,7 +573,8 @@
           result.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         portalSearchStatus.textContent =
-          "Encontrado no portal: " + (result.textContent || result.innerText).trim();
+          "Encontrado no portal: " +
+          (result.textContent || result.innerText).trim();
       }
 
       function setLoginError(message) {
