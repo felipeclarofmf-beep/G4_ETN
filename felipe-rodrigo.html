@@ -141,6 +141,47 @@
         }
       }
 
+      function formatSavedDate(value) {
+        if (typeof value !== "string") {
+          return value;
+        }
+
+        var dateMatch = value
+          .trim()
+          .match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+        if (!dateMatch) {
+          return value;
+        }
+
+        var month = Number(dateMatch[1]);
+        var day = Number(dateMatch[2]);
+        if (month < 1 || month > 12 || day < 1 || day > 31) {
+          return value;
+        }
+
+        var year = dateMatch[3].slice(-2);
+        return (
+          (day < 10 ? "0" : "") +
+          day +
+          "/" +
+          (month < 10 ? "0" : "") +
+          month +
+          "/" +
+          year
+        );
+      }
+
+      function formatExcelDate(value, date1904) {
+        var date = XLSX.SSF.parse_date_code(value, { date1904: date1904 });
+        if (!date) {
+          return XLSX.SSF.format("dd/mm/yy", value);
+        }
+
+        var day = date.d < 10 ? "0" + date.d : String(date.d);
+        var month = date.m < 10 ? "0" + date.m : String(date.m);
+        return day + "/" + month + "/" + String(date.y).slice(-2);
+      }
+
       function saveTableData(rows, sheetName) {
         try {
           window.localStorage.setItem(
@@ -225,6 +266,9 @@
           for (var cellIndex = 0; cellIndex < headers.length; cellIndex++) {
             var cell = document.createElement("td");
             var value = dataRows[dataIndex][cellIndex];
+            if (wasRestored && (cellIndex === 1 || cellIndex === 2)) {
+              value = formatSavedDate(value);
+            }
             cell.textContent =
               value === undefined || value === null ? "" : String(value);
             if (cell.textContent.trim().toLowerCase() === "tratado") {
@@ -378,8 +422,27 @@
                 header: 1,
                 defval: "",
                 raw: false,
-                dateNF: "dd/mm/yy",
               });
+              var rawRows = XLSX.utils.sheet_to_json(worksheet, {
+                header: 1,
+                defval: "",
+                raw: true,
+              });
+              var date1904 = Boolean(
+                workbook.Workbook &&
+                  workbook.Workbook.WBProps &&
+                  workbook.Workbook.WBProps.date1904,
+              );
+              for (var rowIndex = 1; rowIndex < rows.length; rowIndex++) {
+                for (var dateColumn = 1; dateColumn <= 2; dateColumn++) {
+                  if (typeof rawRows[rowIndex][dateColumn] === "number") {
+                    rows[rowIndex][dateColumn] = formatExcelDate(
+                      rawRows[rowIndex][dateColumn],
+                      date1904,
+                    );
+                  }
+                }
+              }
               var dataWasSaved = saveTableData(rows, sheetName);
               renderTable(rows, sheetName, dataWasSaved, false);
             } catch (error) {
