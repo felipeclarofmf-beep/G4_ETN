@@ -128,7 +128,7 @@ body {
 header {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 16px;
   min-height: 88px;
   padding: 16px 3% 16px 0;
   background-color: #fff;
@@ -157,6 +157,13 @@ nav {
   flex: 1;
 }
 
+.header-utilities {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+}
+
 .pagina-principal {
   margin-left: 24px;
 }
@@ -174,8 +181,8 @@ nav {
 
 .workgroup-button {
   display: inline-flex;
-  min-width: 48px;
-  min-height: 34px;
+  min-width: 42px;
+  min-height: 30px;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
@@ -204,7 +211,7 @@ nav {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .felipe-actions {
@@ -215,14 +222,14 @@ nav {
 
 .header-action {
   display: inline-flex;
-  min-height: 28px;
+  min-height: 26px;
   align-items: center;
   justify-content: center;
-  padding: 0 9px;
+  padding: 0 6px;
   border: 1px solid #e30613;
   border-radius: 5px;
   color: #e30613;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-decoration: none;
   transition:
@@ -251,7 +258,7 @@ nav > ul {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: clamp(12px, 2vw, 32px);
+  gap: clamp(6px, 0.7vw, 10px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -277,10 +284,10 @@ nav summary {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-  gap: 8px;
-  padding: 12px 0;
+  gap: 5px;
+  padding: 10px 0;
   color: #3a3838;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -342,6 +349,84 @@ nav summary:focus-visible {
   padding: 8px 0;
   color: #333;
   white-space: nowrap;
+}
+
+.portal-search-item {
+  margin-left: auto;
+}
+
+.portal-search {
+  position: relative;
+  display: flex;
+  width: 180px;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.portal-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #333;
+  font: inherit;
+}
+
+.portal-search input:focus-visible {
+  outline: 2px solid #e30613;
+  outline-offset: 2px;
+}
+
+.portal-search button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 0 5px 5px 0;
+  background-color: #e30613;
+  color: #fff;
+  cursor: pointer;
+}
+
+.portal-search button:focus-visible {
+  outline: 2px solid #e30613;
+  outline-offset: 2px;
+}
+
+.portal-search button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.portal-search-status:not(:empty) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: min(90vw, 320px);
+  padding: 8px 12px;
+  border-radius: 5px;
+  background-color: #fff;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 16%);
+  color: #333;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.portal-search-match {
+  outline: 2px solid #e30613;
+  outline-offset: 3px;
 }
 
 main {
@@ -1262,6 +1347,42 @@ main {
   }
 }
 
+@media (max-width: 1280px) {
+  header {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+    padding: 14px 3%;
+  }
+
+  nav {
+    flex: 1 1 640px;
+  }
+
+  nav > ul {
+    flex-wrap: nowrap;
+    gap: 0 8px;
+  }
+
+  .portal-search {
+    width: 180px;
+  }
+
+  .workgroup-selector {
+    margin-left: auto;
+  }
+
+  .header-utilities {
+    flex: 0 0 100%;
+    justify-content: flex-end;
+  }
+
+  .header-actions {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 900px) {
   main {
     padding-right: 4%;
@@ -1308,11 +1429,30 @@ main {
 
   nav > ul {
     align-items: flex-start;
+    flex-wrap: wrap;
     gap: 0 16px;
   }
 
   nav summary {
     min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .header-utilities {
+    width: 100%;
+    flex: none;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .portal-search-item {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .portal-search {
+    width: min(100%, 360px);
   }
 
   .header-actions {

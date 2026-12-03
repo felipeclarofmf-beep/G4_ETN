@@ -107,6 +107,14 @@
                     >Registro de chamados G4</a
                   >
                 </li>
+                <li>
+                  <a
+                    href="https://corpclarobr.sharepoint.com/:x:/r/sites/USER-ETNLESTE1/_layouts/15/Doc.aspx?action=edit&sourcedoc=%7B4761cf49-c92f-4308-8d7d-82f7676de77d%7D&wdExp=TEAMS-TREATMENT&web=1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Programação de férias</a
+                  >
+                </li>
                 <li><a href="#">Site ETN</a></li>
               </ul>
             </details>
@@ -228,47 +236,76 @@
               </ul>
             </details>
           </li>
+          <li class="portal-search-item">
+            <form class="portal-search" id="portal-search" role="search">
+              <input
+                id="portal-search-input"
+                type="search"
+                placeholder="Pesquisar"
+                aria-label="Pesquisar"
+                autocomplete="off"
+              />
+              <button type="submit" aria-label="Pesquisar">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                  <path d="m16 16 5 5"></path>
+                </svg>
+              </button>
+              <span
+                class="portal-search-status"
+                id="portal-search-status"
+                role="status"
+                aria-live="polite"
+              ></span>
+            </form>
+          </li>
         </ul>
       </nav>
-      <div
-        class="workgroup-selector"
-        aria-label="Escolha seu grupo de trabalho"
-      >
-        <a class="workgroup-button" href="index_mg.html">MG</a>
-        <a class="workgroup-button" href="index-rj-es.html">RJ/ES</a>
-      </div>
-      <div class="header-actions" aria-label="Acessos rápidos">
-        <a
-          class="header-action"
-          href="https://bora.claro.com.br/home"
-          target="_blank"
-          >Bora</a
+      <div class="header-utilities">
+        <div
+          class="workgroup-selector"
+          aria-label="Escolha seu grupo de trabalho"
         >
-        <a
-          class="header-action"
-          href="https://iga-claro.identitynow.com/ui/d/mysailpoint"
-          target="_blank"
-          rel="noopener noreferrer"
-          >IGA</a
-        >
-        <a
-          class="header-action"
-          href="https://teams.microsoft.com"
-          target="_blank"
-          >Teams</a
-        >
-        <a
-          class="header-action"
-          href="https://conectado.claro.com.br/app"
-          target="_blank"
-          >Conectado</a
-        >
-        <a
-          class="header-action"
-          href="https://conexaoaprenderparceiros.learning.rocks/login"
-          target="_blank"
-          >Conexão Aprender</a
-        >
+          <a class="workgroup-button" href="index_mg.html">MG</a>
+          <a class="workgroup-button" href="index-rj-es.html">RJ/ES</a>
+        </div>
+        <div class="header-actions" aria-label="Acessos rápidos">
+          <a
+            class="header-action"
+            href="https://bora.claro.com.br/home"
+            target="_blank"
+            >Bora</a
+          >
+          <a
+            class="header-action"
+            href="https://iga-claro.identitynow.com/ui/d/mysailpoint"
+            target="_blank"
+            rel="noopener noreferrer"
+            >IGA</a
+          >
+          <a
+            class="header-action"
+            href="https://teams.microsoft.com"
+            target="_blank"
+            >Teams</a
+          >
+          <a
+            class="header-action"
+            href="https://conectado.claro.com.br/app"
+            target="_blank"
+            >Conectado</a
+          >
+          <a
+            class="header-action"
+            href="https://conexaoaprenderparceiros.learning.rocks/login"
+            target="_blank"
+            >Conexão Aprender</a
+          >
+        </div>
       </div>
     </header>
 
@@ -475,11 +512,69 @@
       var loginPassword = document.getElementById("login-password");
       var siteHeader = document.getElementsByTagName("header")[0];
       var siteMain = document.getElementsByTagName("main")[0];
+      var portalSearch = document.getElementById("portal-search");
+      var portalSearchInput = document.getElementById("portal-search-input");
+      var portalSearchStatus = document.getElementById("portal-search-status");
+      var portalSearchMatch = null;
       var sessionAccessKey = "portal-access-granted";
       var demoUsers = [
         ["Felipe Barbosa", "Felipe@2027"],
         ["ETN_G4", "ETNG42027"],
       ];
+
+      function normalizeSearchText(text) {
+        return text
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function clearPortalSearchMatch() {
+        if (portalSearchMatch) {
+          portalSearchMatch.classList.remove("portal-search-match");
+          portalSearchMatch = null;
+        }
+      }
+
+      function searchPortal(forceSearch) {
+        var query = normalizeSearchText(portalSearchInput.value.replace(/^\s+|\s+$/g, ""));
+        if (!query || (!forceSearch && query.length < 3)) {
+          clearPortalSearchMatch();
+          portalSearchStatus.textContent = "";
+          return;
+        }
+
+        var searchableElements = document.querySelectorAll(
+          "header a, header summary, main a, main h1, main h2, main h3",
+        );
+        var result = null;
+        for (var i = 0; i < searchableElements.length; i++) {
+          var element = searchableElements[i];
+          var text = element.textContent || element.innerText || "";
+          if (normalizeSearchText(text).indexOf(query) !== -1) {
+            result = element;
+            break;
+          }
+        }
+
+        clearPortalSearchMatch();
+        if (!result) {
+          portalSearchStatus.textContent =
+            'Nenhum resultado encontrado para "' + portalSearchInput.value + '".';
+          return;
+        }
+
+        portalSearchMatch = result;
+        portalSearchMatch.classList.add("portal-search-match");
+        var matchingMenu = result.closest("details");
+        if (matchingMenu) {
+          matchingMenu.open = true;
+        } else {
+          result.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        portalSearchStatus.textContent =
+          "Encontrado no portal: " + (result.textContent || result.innerText).trim();
+      }
 
       function setLoginError(message) {
         if (typeof loginError.textContent !== "undefined") {
@@ -566,6 +661,14 @@
       } else if (loginForm.attachEvent) {
         loginForm.attachEvent("onsubmit", handleLogin);
       }
+
+      portalSearch.addEventListener("input", function () {
+        searchPortal(false);
+      });
+      portalSearch.addEventListener("submit", function (event) {
+        event.preventDefault();
+        searchPortal(true);
+      });
 
       restoreSessionAccess();
     </script>
