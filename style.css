@@ -207,6 +207,12 @@ nav {
   gap: 6px;
 }
 
+.felipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
 .header-action {
   display: inline-flex;
   min-height: 28px;
@@ -372,12 +378,12 @@ main {
   outline-offset: 3px;
 }
 
-.capacitacao-gpon {
+.capacitacao-page {
   max-width: 1200px;
   margin: 0 auto;
 }
 
-.capacitacao-gpon-hero {
+.capacitacao-hero {
   margin: 20px 0 28px;
   padding: 36px 40px;
   border-radius: 16px;
@@ -386,7 +392,7 @@ main {
   color: #fff;
 }
 
-.capacitacao-gpon-selo {
+.capacitacao-selo {
   display: inline-flex;
   margin-bottom: 10px;
   padding: 6px 12px;
@@ -398,18 +404,18 @@ main {
   text-transform: uppercase;
 }
 
-.capacitacao-gpon-hero h1 {
+.capacitacao-hero h1 {
   margin: 0 0 8px;
   font-size: 32px;
 }
 
-.capacitacao-gpon-hero p {
+.capacitacao-hero p {
   max-width: 680px;
   margin: 0;
   line-height: 1.6;
 }
 
-.capacitacao-gpon-aulas {
+.capacitacao-aulas {
   padding: 28px;
   border: 1px solid #e8e8e8;
   border-top: 5px solid #e30613;
@@ -418,26 +424,26 @@ main {
   box-shadow: 0 10px 24px rgb(0 0 0 / 8%);
 }
 
-.capacitacao-gpon-header {
+.capacitacao-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
 }
 
-.capacitacao-gpon-header h2 {
+.capacitacao-header h2 {
   margin: 0;
   color: #333;
   font-size: 24px;
 }
 
-.capacitacao-gpon-header span {
+.capacitacao-header span {
   color: #777;
   font-size: 14px;
   font-weight: 700;
 }
 
-.capacitacao-gpon-grid {
+.capacitacao-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
@@ -446,11 +452,12 @@ main {
   list-style: none;
 }
 
-.capacitacao-gpon-grid li {
+.capacitacao-grid li {
   min-width: 0;
 }
 
-.capacitacao-gpon-grid a {
+.capacitacao-grid a,
+.capacitacao-grid .aula-indisponivel {
   display: flex;
   min-height: 88px;
   align-items: center;
@@ -471,15 +478,20 @@ main {
     transform 180ms ease;
 }
 
-.capacitacao-gpon-grid a:hover,
-.capacitacao-gpon-grid a:focus-visible {
+.capacitacao-grid .aula-indisponivel {
+  color: #777;
+  font-size: 15px;
+}
+
+.capacitacao-grid a:hover,
+.capacitacao-grid a:focus-visible {
   background: #fff;
   box-shadow: 0 8px 18px rgb(227 6 19 / 14%);
   color: #e30613;
   transform: translateY(-4px);
 }
 
-.capacitacao-gpon-grid a:focus-visible {
+.capacitacao-grid a:focus-visible {
   outline: 3px solid rgb(227 6 19 / 35%);
   outline-offset: 3px;
 }
@@ -1159,19 +1171,19 @@ main {
     grid-template-columns: 1fr;
   }
 
-  .capacitacao-gpon-hero {
+  .capacitacao-hero {
     padding: 26px 22px;
   }
 
-  .capacitacao-gpon-hero h1 {
+  .capacitacao-hero h1 {
     font-size: 26px;
   }
 
-  .capacitacao-gpon-aulas {
+  .capacitacao-aulas {
     padding: 20px;
   }
 
-  .capacitacao-gpon-grid {
+  .capacitacao-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1261,7 +1273,7 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .capacitacao-gpon-grid {
+  .capacitacao-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1321,12 +1333,12 @@ main {
   .relatorios-header,
   .destaques-header,
   .videos-header,
-  .capacitacao-gpon-header {
+  .capacitacao-header {
     flex-wrap: wrap;
     gap: 8px 16px;
   }
 
-  .capacitacao-gpon-grid {
+  .capacitacao-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1381,7 +1393,7 @@ main {
     font-size: 24px;
   }
 
-  .capacitacao-gpon-aulas {
+  .capacitacao-aulas {
     padding: 16px;
   }
 
