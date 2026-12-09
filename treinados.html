@@ -6,10 +6,47 @@
     <title>Treinados</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <main>
-      <a class="pagina-principal" href="index.html">Página principal</a>
-      <h1>Treinados</h1>
+  <body class="safra-page">
+    <main class="safra-main">
+      <a class="pagina-principal" href="index.html" aria-label="Voltar para a página principal">
+        ← Página principal
+      </a>
+
+      <header class="safra-hero">
+        <div>
+          <span class="safra-eyebrow">Relatórios</span>
+          <h1>Treinados</h1>
+          <p>Consulte o relatório de treinados no Power BI.</p>
+        </div>
+        <div class="safra-hero-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </header>
+
+      <section class="safra-grid" aria-label="Relatórios disponíveis">
+        <article class="safra-card">
+          <div class="safra-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img">
+              <path d="M8 38V24h8v14H8Zm12 0V14h8v24h-8Zm12 0V6h8v32h-8Z" />
+            </svg>
+          </div>
+          <div class="safra-card-content">
+            <span class="safra-card-label">Relatório</span>
+            <h2>Treinados - Relatório</h2>
+            <p>Acompanhe os dados e indicadores de treinados.</p>
+            <a
+              class="safra-card-link"
+              href="https://app.powerbi.com/groups/me/apps/d9ab2e55-2c45-402d-8b1c-1fba80f8b9b7/reports/e163916d-00d9-4f8c-96aa-2a1f30685420/bca28da3d2de43cb9d97?ctid=55247d4b-b435-47a5-881b-ca7627434e79&amp;experience=power-bi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Acessar relatório <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      </section>
     </main>
   </body>
 </html>

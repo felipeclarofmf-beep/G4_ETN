@@ -876,6 +876,18 @@ main {
   scrollbar-width: thin;
 }
 
+.aulas-carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, minmax(170px, auto));
+  grid-auto-columns: calc((100% - 40px) / 3);
+  gap: 16px 20px;
+}
+
+.aulas-carousel .aula-card {
+  min-width: 0;
+}
+
 .aula-card,
 .relatorio-card {
   display: flex;
@@ -1344,6 +1356,10 @@ main {
     flex-basis: calc((100% - 20px) / 2);
   }
 
+  .aulas-carousel {
+    grid-auto-columns: calc((100% - 20px) / 2);
+  }
+
   .reconhecimento-card {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
@@ -1493,6 +1509,10 @@ main {
   .aula-card,
   .relatorio-card {
     flex-basis: 82%;
+  }
+
+  .aulas-carousel {
+    grid-auto-columns: 82%;
   }
 
   .destaques-grid,
