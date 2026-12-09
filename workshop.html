@@ -6,15 +6,44 @@
     <title>Workshop</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <header>
-      <nav>
-        <ul><li><a href="index.html">Página principal</a></li></ul>
-      </nav>
-    </header>
-    <main>
-      <section class="destaques" aria-labelledby="workshop-title">
-        <div class="destaques-header"><h1 id="workshop-title">Workshop</h1></div>
+  <body class="safra-page">
+    <main class="safra-main">
+      <a class="pagina-principal" href="index.html" aria-label="Voltar para a página principal">
+        ← Página principal
+      </a>
+
+      <header class="safra-hero">
+        <div>
+          <span class="safra-eyebrow">Workshop</span>
+          <h1 id="workshop-title">Workshop</h1>
+          <p>Acesse os workshops disponíveis para capacitação técnica.</p>
+        </div>
+        <div class="safra-hero-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </header>
+
+      <section class="safra-grid" aria-label="Workshops disponíveis">
+        <article class="safra-card">
+          <div class="safra-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img">
+              <path d="M24 5 38 11v10c0 9.3-5.8 17.7-14 21-8.2-3.3-14-11.7-14-21V11l14-6Zm-2.5 25.5 10-10-3-3-7 7-3.5-3.5-3 3 6.5 6.5Z" />
+            </svg>
+          </div>
+          <div class="safra-card-content">
+            <span class="safra-card-label">Workshop</span>
+            <h2>Workshop ETN</h2>
+            <p>Acesse a apresentação do Workshop ETN - DEZ26.</p>
+            <a
+              class="safra-card-link"
+              href="ms-powerpoint:ofe|u|file:///C:/Users/n0013241/Documents/Novo_Projeto/Workshop%20ETN%20-%20DEZ26.pptx"
+            >
+              Abrir apresentação <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
       </section>
     </main>
   </body>
